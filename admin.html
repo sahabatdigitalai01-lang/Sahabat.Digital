@@ -3,236 +3,257 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Database Pantauan &amp; Live Admin - Sahabat Digital</title>
+  <meta name="theme-color" content="#3B2E8A">
+  <title>Sahabat Digital - Teman Curhat &amp; Literasi Digital</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <style>
-    * { font-family: 'Poppins', sans-serif; box-sizing: border-box; }
-    body { padding: 20px; background: #f4f6f4; color: #1f2933; margin: 0; }
-    table { width: 100%; border-collapse: collapse; margin-top: 15px; font-size: 13px; }
-    td, th { border: 1px solid #ccc; padding: 10px; background: #ffffff; text-align: left; vertical-align: top; }
-    th { background: #4d7c6f; color: #ffffff; }
-    .bahaya td { background: #ffe5e5; }
-    #kunci { max-width: 350px; margin: 100px auto; text-align: center; background: #ffffff; padding: 25px; border-radius: 18px; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08); }
-    .pass-group { display: flex; align-items: stretch; gap: 6px; margin-top: 10px; }
-    .pass-group input { flex: 1; padding: 10px 12px; border-radius: 10px; border: 1px solid #ccc; font-size: 13px; outline: none; }
-    .btn-lihat-pw { padding: 0 12px; border-radius: 10px; border: 1px solid #cfd8d3; background: #eef3f0; color: #1f2933; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap; }
-    .btn-lihat-pw:hover { background: #dde7e1; }
-    #kunci button.btn-masuk, .btn-aksi { padding: 10px 18px; background: #4d7c6f; color: #ffffff; border: none; border-radius: 10px; margin-top: 12px; cursor: pointer; font-weight: 600; }
-    .btn-hapus { background: #c0392b; margin-left: 6px; }
-    .balas-box { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; }
-    .balas-row { display: flex; gap: 6px; }
-    .balas-row input { flex: 1; padding: 7px 9px; border: 1px solid #ccc; border-radius: 8px; font-size: 12px; }
-    .btn-kirim-admin { padding: 7px 12px; background: #27ae60; color: #ffffff; border: none; border-radius: 8px; cursor: pointer; font-size: 12px; font-weight: 600; }
-    .btn-tahan-ai { padding: 6px 10px; background: #d97706; color: #ffffff; border: none; border-radius: 8px; cursor: pointer; font-size: 11.5px; font-weight: 600; width: fit-content; }
-    .btn-tahan-ai.aktif { background: #3b6358; }
-    .badge-tahan { display: inline-block; margin-top: 4px; font-size: 11px; color: #b45309; font-weight: 600; }
-    .countdown-ai { display: inline-block; margin-top: 4px; font-size: 11px; color: #0f766e; font-weight: 600; }
-  </style>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-<div id="kunci">
-  <h2>🔒 Khusus Admin</h2>
-  <p style="font-size:13px; color:#555;">Masukkan password admin</p>
-  <div class="pass-group">
-    <input type="password" id="inputPass" placeholder="Password..." onkeypress="if(event.key==='Enter') cekPass()">
-    <button type="button" id="btnTogglePw" class="btn-lihat-pw" onclick="toggleLihatPassword()">Lihat</button>
+  <!-- ── Notif Popup (dalam web) ── -->
+  <div id="notifPopup" class="notif-popup hidden" role="alert" aria-live="assertive">
+    <span aria-hidden="true">🔔</span>
+    <div>
+      <b id="notifTitle">Sahabat Digital</b>
+      <p id="notifText">Ada yang ingin kamu ceritakan hari ini?</p>
+      <button type="button" onclick="bukaMateriDariNotif()">Baca Materi ➜</button>
+      <button type="button" onclick="tutupNotif()">Nanti</button>
+    </div>
   </div>
-  <br><button type="button" class="btn-masuk" onclick="cekPass()">Buka Database</button>
-  <p id="pesanSalah" style="color:#c0392b; font-size:13px; margin-top:8px;"></p>
-</div>
 
-<div id="isiDatabase" style="display:none;">
-  <h2>📊 Panel Live Pantauan &amp; Balasan Admin - Sahabat Digital</h2>
-  <button type="button" class="btn-aksi" onclick="downloadCSV()">Download Excel / CSV</button>
-  <button type="button" class="btn-aksi btn-hapus" onclick="if(confirm('Yakin hapus semua riwayat?')){localStorage.removeItem('database_curhat'); location.reload();}">Hapus Semua</button>
-  <table>
-    <thead>
-      <tr>
-        <th>Waktu</th>
-        <th>Peran</th>
-        <th>Nama</th>
-        <th>Pesan Konseli</th>
-        <th>Balasan Terakhir (Catatan Admin)</th>
-        <th>Status</th>
-        <th>Aksi Admin &amp; Kontrol AI</th>
-      </tr>
-    </thead>
-    <tbody id="isiTabel"></tbody>
-  </table>
-</div>
+  <!-- ── Container Utama Website Responsif ── -->
+  <div class="web-container">
 
-<script>
-const PASSWORD_KAMU = "sahabatdigital";
+    <!-- ── Header Website ── -->
+    <header class="site-header">
+      <div class="brand-row">
+        <span class="brand-badge">💜 Sahabat Digital</span>
+        <div class="header-actions">
+          <button type="button" id="btnAktifkanPengingat" class="btn-notif-top" onclick="aktifkanPengingatManual()">
+            🔔 Notifikasi
+          </button>
+          <button type="button" id="btnTestNotif" class="btn-notif-test hidden" onclick="kirimNotifTest()" title="Test Notifikasi">
+            🧪 Test
+          </button>
+        </div>
+      </div>
+      <span id="statusPengingatTitle" class="sr-only">🔔 Aktifkan Notifikasi</span>
+      <span id="statusPengingatText" class="sr-only">Aktifkan notifikasi untuk menerima pengingat harian.</span>
+    </header>
 
-function toggleLihatPassword() {
-  const inputPw = document.getElementById("inputPass");
-  const btnPw = document.getElementById("btnTogglePw");
-  if (!inputPw || !btnPw) return;
+    <!-- ── HALAMAN 1: WELCOME ── -->
+    <section id="page-welcome" class="page welcome-section active" aria-label="Selamat Datang">
+      <div class="welcome-card">
+        <div class="sparkle-line">✦ <span>✨ ⭐ 💜</span> ✦</div>
 
-  if (inputPw.type === "password") {
-    inputPw.type = "text";
-    btnPw.innerText = "Sembunyi";
-  } else {
-    inputPw.type = "password";
-    btnPw.innerText = "Lihat";
-  }
-}
-
-function cekPass() {
-  if (document.getElementById("inputPass").value === PASSWORD_KAMU) {
-    document.getElementById("kunci").style.display = "none";
-    document.getElementById("isiDatabase").style.display = "block";
-    muatTabel();
-  } else {
-    document.getElementById("pesanSalah").innerText = "Password salah!";
-  }
-}
-
-function adminSedangMengetik() {
-  const aktif = document.activeElement;
-  if (!aktif || !aktif.id || !aktif.id.startsWith("inputBalas-")) return false;
-  return true;
-}
-
-function formatHitungMundurAI(item) {
-  if (!item || item.tahanAI) return "";
-  if (!item.aiBerpikirSampai || item.balasan !== "-") return "";
-  const sisaDetik = Math.max(0, Math.ceil((item.aiBerpikirSampai - Date.now()) / 1000));
-  if (sisaDetik <= 0) return "";
-  return `⏳ AI akan menjawab dalam ${sisaDetik}d`;
-}
-
-function muatTabel() {
-  const data = JSON.parse(localStorage.getItem("database_curhat") || "[]");
-  const tbody = document.getElementById("isiTabel");
-  if (data.length === 0) {
-    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;">Belum ada riwayat percakapan di Sahabat Digital.</td></tr>`;
-    return;
-  }
-
-  const draftKetikan = {};
-  data.forEach((_, idx) => {
-    const el = document.getElementById(`inputBalas-${idx}`);
-    if (el && el.value) draftKetikan[idx] = el.value;
-  });
-
-  tbody.innerHTML = data.map((d, index) => {
-    const sedangDitahan = Boolean(d.tahanAI);
-    const infoMundur = formatHitungMundurAI(d);
-    const statusTampil = infoMundur
-      ? `${d.status || "sedang menyiapkan balasan"} (${Math.max(0, Math.ceil((d.aiBerpikirSampai - Date.now()) / 1000))}d)`
-      : (d.status || (sedangDitahan ? "sedang menyiapkan balasan" : "aman"));
-
-    return `
-      <tr class="${(d.status || "").includes("BERBAHAYA") ? "bahaya" : ""}">
-        <td>${d.waktu || "-"}</td>
-        <td>${d.peran || "-"}</td>
-        <td>${d.nama || "Anonim"}</td>
-        <td>${d.pesan || "-"}</td>
-        <td>
-          <b>[${d.pengirimBalasan || "AI"}]</b> ${d.balasan || "-"}
-          ${infoMundur ? `<br><span class="countdown-ai">${infoMundur}</span>` : ""}
-          ${sedangDitahan ? `<br><span class="badge-tahan">⏸️ sedang menyiapkan balasan</span>` : ""}
-        </td>
-        <td><b>${statusTampil}</b></td>
-        <td>
-          <div class="balas-box">
-            <button
-              type="button"
-              class="btn-tahan-ai ${sedangDitahan ? "aktif" : ""}"
-              onclick="toggleTahanAI(${index})"
-            >
-              ${sedangDitahan ? "▶ Lepas ke AI" : "⏸️ Tahan AI (Siapkan Balasan)"}
-            </button>
-            <div class="balas-row">
-              <input
-                type="text"
-                id="inputBalas-${index}"
-                placeholder="Ketik balasan..."
-                onfocus="toggleTahanAI(${index}, true)"
-                onkeypress="if(event.key==='Enter') kirimBalasanAdmin(${index})"
-              >
-              <button type="button" class="btn-kirim-admin" onclick="kirimBalasanAdmin(${index})">Kirim</button>
+        <div class="robot-wrap" aria-hidden="true">
+          <div class="robot-antenna"></div>
+          <div class="robot-head">
+            <div class="robot-ear ear-l"></div>
+            <div class="robot-ear ear-r"></div>
+            <div class="robot-eyes">
+              <div class="eye"></div>
+              <div class="eye"></div>
             </div>
           </div>
-        </td>
-      </tr>
-    `;
-  }).join("");
+          <div class="robot-heart"></div>
+        </div>
 
-  Object.keys(draftKetikan).forEach((idx) => {
-    const el = document.getElementById(`inputBalas-${idx}`);
-    if (el) el.value = draftKetikan[idx];
-  });
-}
+        <h1 class="hero-title">Selamat Datang<br><span>Sahabat Digital</span></h1>
+        <div class="wave-divider" aria-hidden="true">﹏</div>
+        <p class="hero-desc">
+          Di sini, kamu bisa belajar, bercerita, dan menemukan solusi bersama AI!
+        </p>
 
-function toggleTahanAI(index, paksaAktif = false) {
-  const data = JSON.parse(localStorage.getItem("database_curhat") || "[]");
-  if (!data[index]) return;
+        <button type="button" class="btn-primary-web" onclick="showPage('mood')">
+          Mulai Sekarang &nbsp; ❯
+        </button>
+      </div>
+    </section>
 
-  if (paksaAktif) {
-    data[index].tahanAI = true;
-    data[index].aiBerpikirSampai = 0;
-    if (data[index].balasan === "-") {
-      data[index].status = "sedang menyiapkan balasan";
-    }
-  } else {
-    const nilaiBaru = !Boolean(data[index].tahanAI);
-    data[index].tahanAI = nilaiBaru;
-    if (nilaiBaru) {
-      data[index].aiBerpikirSampai = 0;
-    }
-    if (data[index].balasan === "-") {
-      data[index].status = nilaiBaru ? "sedang menyiapkan balasan" : "aman";
-    }
-  }
+    <!-- ── HALAMAN 2: PILIH MOOD ── -->
+    <section id="page-mood" class="page mood-section" aria-label="Pilih Mood Hari Ini">
+      <div class="section-topbar">
+        <button type="button" class="btn-back-web" onclick="showPage('welcome')">❮ Kembali</button>
+        <button type="button" class="btn-ghost-web" onclick="showPage('home')">🏠 Ke Menu</button>
+      </div>
 
-  localStorage.setItem("database_curhat", JSON.stringify(data));
-  if (!paksaAktif) muatTabel();
-}
+      <div class="page-head-center">
+        <h1 class="page-title-lg">Bagaimana mood kamu hari ini? ✨</h1>
+        <p class="page-subtitle">Pilih perasaanmu saat ini agar pendampingan terasa lebih pas.</p>
+      </div>
 
-function kirimBalasanAdmin(index) {
-  const inputEl = document.getElementById(`inputBalas-${index}`);
-  if (!inputEl) return;
-  const inputVal = inputEl.value.trim();
-  if (!inputVal) return;
+      <div class="mood-grid-responsive" role="group" aria-label="Pilihan Mood">
+        <button type="button" class="mood-card" data-mood="Senang" onclick="pilihMood(this, 'Senang')">
+          <span class="mood-emoji" aria-hidden="true">😊</span>
+          <b>Senang</b>
+        </button>
+        <button type="button" class="mood-card" data-mood="Tenang" onclick="pilihMood(this, 'Tenang')">
+          <span class="mood-emoji" aria-hidden="true">😌</span>
+          <b>Tenang</b>
+        </button>
+        <button type="button" class="mood-card" data-mood="Sedih" onclick="pilihMood(this, 'Sedih')">
+          <span class="mood-emoji" aria-hidden="true">😢</span>
+          <b>Sedih</b>
+        </button>
+        <button type="button" class="mood-card" data-mood="Cemas" onclick="pilihMood(this, 'Cemas')">
+          <span class="mood-emoji" aria-hidden="true">😟</span>
+          <b>Cemas</b>
+        </button>
+        <button type="button" class="mood-card" data-mood="Lelah" onclick="pilihMood(this, 'Lelah')">
+          <span class="mood-emoji" aria-hidden="true">🥱</span>
+          <b>Lelah</b>
+        </button>
+        <button type="button" class="mood-card" data-mood="Lainnya" onclick="pilihMood(this, 'Lainnya')">
+          <span class="mood-emoji" aria-hidden="true">💬</span>
+          <b>Lainnya</b>
+        </button>
+      </div>
 
-  const data = JSON.parse(localStorage.getItem("database_curhat") || "[]");
-  if (!data[index]) return;
+      <div class="mood-action-bar">
+        <p id="mood-result" class="mood-picked-text">Silakan pilih salah satu mood di atas</p>
+        <button type="button" class="btn-primary-web" onclick="konfirmasiMood()">Pilih</button>
+      </div>
+    </section>
 
-  data[index].balasan = inputVal;
-  data[index].pengirimBalasan = "Admin";
-  data[index].balasanAdminTimestamp = Date.now();
-  data[index].tahanAI = false;
-  data[index].aiBerpikirSampai = 0;
-  data[index].status = "aman";
-  localStorage.setItem("database_curhat", JSON.stringify(data));
-  inputEl.value = "";
+    <!-- ── HALAMAN 3: MENU UTAMA ── -->
+    <section id="page-home" class="page home-section" aria-label="Menu Utama">
+      <div class="section-topbar">
+        <button type="button" class="btn-back-web" onclick="showPage('mood')">❮ Ganti Mood</button>
+        <button type="button" class="btn-primary-sm" onclick="showPage('chat')">💬 Buka Chat AI</button>
+      </div>
 
-  alert("Balasan berhasil dikirim!");
-  muatTabel();
-}
+      <div class="home-hero">
+        <h1 class="page-title-lg">Halo, Sahabat!</h1>
+        <p id="home-mood-text" class="page-subtitle">Apa yang ingin kamu pelajari hari ini?</p>
+      </div>
 
-function downloadCSV() {
-  const data = JSON.parse(localStorage.getItem("database_curhat") || "[]");
-  const csv = "Waktu,Peran,Nama,Pesan,Balasan,Pengirim,Status\n" + data.map((d) =>
-    `"${(d.waktu || "").replace(/"/g, '""')}","${(d.peran || "").replace(/"/g, '""')}","${(d.nama || "").replace(/"/g, '""')}","${(d.pesan || "").replace(/"/g, '""')}","${(d.balasan || "").replace(/"/g, '""')}","${(d.pengirimBalasan || "AI")}","${(d.status || "").replace(/"/g, '""')}"`
-  ).join("\n");
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
-  a.download = "database-sahabat-digital.csv";
-  a.click();
-}
+      <div class="literacy-grid-web">
+        <button type="button" class="lit-tile lit-cyber" onclick="bukaMateri('cyberbullying')">
+          <span class="lit-icon" aria-hidden="true">🛡️</span>
+          <b>Cyberbullying</b>
+        </button>
+        <button type="button" class="lit-tile lit-fomo" onclick="bukaMateri('fomo')">
+          <span class="lit-icon" aria-hidden="true">🌀</span>
+          <b>FOMO</b>
+        </button>
+        <button type="button" class="lit-tile lit-data" onclick="bukaMateri('keamanan-data')">
+          <span class="lit-icon" aria-hidden="true">🔐</span>
+          <b>Keamanan Data Digital</b>
+        </button>
+      </div>
 
-setInterval(() => {
-  if (document.getElementById("isiDatabase").style.display === "block" && !adminSedangMengetik()) {
-    muatTabel();
-  }
-}, 1000);
-</script>
+      <h2 class="sub-heading">💬 Atau, Kamu bisa:</h2>
+      <div class="extra-menu-grid">
+        <button type="button" class="feature-row" onclick="gantiTips()">
+          <span class="feature-icon" aria-hidden="true">💡</span>
+          <span class="feature-copy">
+            <b>Tips Hari Ini...</b>
+            <small>Dapatkan motivasi singkat</small>
+          </span>
+          <span class="feature-chevron" aria-hidden="true">❯</span>
+        </button>
 
+        <button type="button" class="feature-row" onclick="bukaKuis()">
+          <span class="feature-icon" aria-hidden="true">⭐</span>
+          <span class="feature-copy">
+            <b>Kuis Seru</b>
+            <small>Uji pengetahuan!</small>
+          </span>
+          <span class="feature-chevron" aria-hidden="true">❯</span>
+        </button>
+      </div>
+
+      <button type="button" id="tips-box" class="listen-card" onclick="showPage('chat')">
+        Aku siap mendengarkanmu! ✨
+      </button>
+
+      <div class="web-input-pill">
+        <span class="pill-prefix" aria-hidden="true">💬</span>
+        <input
+          type="text"
+          id="home-input"
+          placeholder="Ketik pesanmu..."
+          onkeypress="if(event.key==='Enter') dariHome()"
+          autocomplete="off"
+          aria-label="Ketik pesanmu"
+        >
+        <button type="button" class="pill-send-btn" onclick="dariHome()" aria-label="Buka Chat">➤</button>
+      </div>
+    </section>
+
+    <!-- ── HALAMAN 4: CHAT BOT AI ── -->
+    <section id="page-chat" class="page chat-section" aria-label="Chat AI Buddy">
+      <div class="chat-header-web">
+        <button type="button" class="btn-back-web" onclick="showPage('home')">❮ Menu</button>
+        <div class="chat-bot-identity">
+          <div class="bot-circle" aria-hidden="true">🤖</div>
+          <div>
+            <b>AI Buddy</b>
+            <small class="online-status">● Online</small>
+          </div>
+        </div>
+        <div class="chat-header-controls">
+          <select id="pilihPeran" class="peran-select-web" aria-label="Pilih Peran">
+            <option value="">Peran...</option>
+            <option value="siswa">Siswa SMA</option>
+            <option value="mahasiswa">Mahasiswa</option>
+          </select>
+          <button type="button" class="btn-reset-web" onclick="resetObrolan()" title="Reset Obrolan" aria-label="Reset Obrolan">🔄</button>
+        </div>
+      </div>
+
+      <main id="chatBox" class="chat-box-web" aria-live="polite" aria-label="Area percakapan"></main>
+
+      <div id="mood-akhir" class="mood-akhir-web" style="display:none">
+        <span>Setelah curhat, perasaan kamu gimana sekarang?</span>
+        <div class="mood-akhir-group">
+          <button type="button" onclick="simpanSesi('😊 Lebih lega')">😊 Lebih lega</button>
+          <button type="button" onclick="simpanSesi('😐 Sama aja')">😐 Sama aja</button>
+          <button type="button" onclick="simpanSesi('😔 Masih sedih')">😔 Masih sedih</button>
+        </div>
+      </div>
+
+      <div class="quick-prompts-web">
+        <button type="button" class="prompt-chip" onclick="kirimCepat('Aku merasa cemas untuk ujian nanti...')">Cemas ujian 😟</button>
+        <button type="button" class="prompt-chip" onclick="kirimCepat('Boleh, dong! Kasih tipsnya ya')">Boleh, dong! 💡</button>
+        <button type="button" class="prompt-chip" onclick="kirimCepat('Aku mengalami cyberbullying 📱')">Cyberbullying 📱</button>
+        <button type="button" class="prompt-chip" onclick="kirimCepat('Aku sering FOMO lihat sosmed 🌀')">FOMO 🌀</button>
+      </div>
+
+      <div class="web-input-pill">
+        <input
+          type="text"
+          id="inputChat"
+          placeholder="Ketik pesanmu..."
+          onkeypress="if(event.key==='Enter') kirimChat()"
+          autocomplete="off"
+          aria-label="Tulis pesan untuk AI Buddy"
+        >
+        <button type="button" id="btnKirim" class="pill-send-btn" onclick="kirimChat()" aria-label="Kirim pesan">➤</button>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- ── Modal Materi & Kuis ── -->
+  <div id="modalMateri" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="judulMateri">
+    <div class="modal-content">
+      <button type="button" onclick="tutupMateri()" class="close-btn" aria-label="Tutup modal">✕ TUTUP</button>
+      <h2 id="judulMateri"></h2>
+      <p id="isiMateri"></p>
+      <div id="kuisArea" class="kuis-options hidden">
+        <button type="button" class="kuis-btn" onclick="jawabKuis(false)">A. Membalas komentar dengan emosi</button>
+        <button type="button" class="kuis-btn" onclick="jawabKuis(true)">B. Simpan bukti, blokir pelaku, dan cerita ke guru BK/konselor</button>
+        <button type="button" class="kuis-btn" onclick="jawabKuis(false)">C. Memendam sendirian</button>
+        <p id="kuis-result" class="kuis-feedback"></p>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
 </body>
 </html>
