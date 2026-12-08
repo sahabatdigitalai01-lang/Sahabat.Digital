@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#4d7c6f">
+  <meta name="theme-color" content="#3B2E8A">
   <title>Sahabat Digital - Teman Curhat &amp; Literasi Digital</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="manifest" href="manifest.json">
   <link rel="stylesheet" href="style.css">
 </head>
@@ -24,68 +24,224 @@
     </div>
   </div>
 
-  <!-- ── Header ── -->
-  <header>
-    <h1>💬 Sahabat Digital</h1>
-    <p>Kamu tidak sendiri. Cerita aja di Sahabat Digital, aman &amp; rahasia.</p>
-    <select id="pilihPeran" aria-label="Pilih Peran">
-      <option value="">Kamu siapa? Pilih dulu...</option>
-      <option value="siswa">Saya Siswa SMA</option>
-      <option value="mahasiswa">Saya Mahasiswa</option>
-    </select>
-  </header>
+  <!-- ── Frame Aplikasi 4 Halaman Penuh ── -->
+  <div class="app-shell">
+    <div class="notch" aria-hidden="true"></div>
+    <div class="status-strip">
+      <span>9:41</span>
+      <span>📶 📡 🔋</span>
+    </div>
 
-  <!-- ── Reminder Bar Notifikasi ── -->
-  <div class="reminder-bar" aria-label="Pengingat Notifikasi">
-    <div class="reminder-info">
-      <strong id="statusPengingatTitle">🔔 Aktifkan Notifikasi</strong>
-      <span id="statusPengingatText">Aktifkan notifikasi untuk menerima pengingat harian.</span>
-    </div>
-    <div class="reminder-actions">
-      <button type="button" id="btnAktifkanPengingat" class="btn-reminder" onclick="aktifkanPengingatManual()">
-        Aktifkan Notifikasi
+    <!-- HALAMAN 1: WELCOME -->
+    <section id="page-welcome" class="page welcome-page active" aria-label="Selamat Datang">
+      <div class="sparkle-top">✦ <span>✦</span></div>
+
+      <div class="robot-wrap" aria-hidden="true">
+        <div class="robot-antenna"></div>
+        <div class="robot-head">
+          <div class="robot-ear ear-l"></div>
+          <div class="robot-ear ear-r"></div>
+          <div class="robot-eyes">
+            <div class="eye"></div>
+            <div class="eye"></div>
+          </div>
+        </div>
+        <div class="robot-heart"></div>
+      </div>
+
+      <div class="sparkle-mid">✨ ⭐ 💜</div>
+      <h1 class="welcome-title">Selamat Datang<br><i>Sahabat Digital</i></h1>
+      <div class="wave-accent" aria-hidden="true">﹏</div>
+      <p class="welcome-desc">
+        Di sini, kamu bisa belajar,<br>
+        bercerita, dan menemukan<br>
+        solusi bersama AI!
+      </p>
+
+      <button type="button" class="btn-primary-pill" onclick="showPage('mood')">
+        Mulai Sekarang &nbsp; ❯
       </button>
-      <button type="button" id="btnTestNotif" class="btn-test-notif hidden" onclick="kirimNotifTest()" title="Kirim notifikasi test untuk demo">
-        🧪 Test
+      <div class="home-bar" aria-hidden="true"></div>
+    </section>
+
+    <!-- HALAMAN 2: PILIH MOOD -->
+    <section id="page-mood" class="page mood-page" aria-label="Pilih Mood Hari Ini">
+      <div class="page-topbar">
+        <button type="button" class="circle-btn" onclick="showPage('welcome')" aria-label="Kembali">❮</button>
+        <button type="button" class="circle-btn" onclick="showPage('home')" aria-label="Ke Menu">🏠</button>
+      </div>
+
+      <h1 class="screen-heading">Bagaimana<br>mood kamu hari ini?</h1>
+      <div class="heading-sparkle" aria-hidden="true">✨</div>
+
+      <div class="mood-grid-2col" role="group" aria-label="Pilihan Mood">
+        <button type="button" class="mood-tile" data-mood="Senang" onclick="pilihMood(this, 'Senang')">
+          <span>😊</span>
+          <b>Senang</b>
+        </button>
+        <button type="button" class="mood-tile" data-mood="Tenang" onclick="pilihMood(this, 'Tenang')">
+          <span>😌</span>
+          <b>Tenang</b>
+        </button>
+        <button type="button" class="mood-tile" data-mood="Sedih" onclick="pilihMood(this, 'Sedih')">
+          <span>😢</span>
+          <b>Sedih</b>
+        </button>
+        <button type="button" class="mood-tile" data-mood="Cemas" onclick="pilihMood(this, 'Cemas')">
+          <span>😟</span>
+          <b>Cemas</b>
+        </button>
+        <button type="button" class="mood-tile" data-mood="Lelah" onclick="pilihMood(this, 'Lelah')">
+          <span>🥱</span>
+          <b>Lelah</b>
+        </button>
+        <button type="button" class="mood-tile" data-mood="Lainnya" onclick="pilihMood(this, 'Lainnya')">
+          <span>💬</span>
+          <b>Lainnya</b>
+        </button>
+      </div>
+
+      <p id="mood-result" class="mood-picked-label"></p>
+      <button type="button" class="btn-primary-pill" onclick="konfirmasiMood()">Pilih</button>
+      <div class="home-bar" aria-hidden="true"></div>
+    </section>
+
+    <!-- HALAMAN 3: MENU UTAMA -->
+    <section id="page-home" class="page home-page" aria-label="Menu Utama">
+      <div class="page-topbar">
+        <button type="button" class="circle-btn" id="btnAktifkanPengingat" onclick="aktifkanPengingatManual()" title="Notifikasi" aria-label="Notifikasi">☰</button>
+        <div class="topbar-right-group">
+          <button type="button" id="btnTestNotif" class="pill-mini-btn hidden" onclick="kirimNotifTest()" title="Test Notifikasi">🧪 Test</button>
+          <button type="button" class="circle-btn bell-btn" onclick="aktifkanPengingatManual()" aria-label="Pengingat">
+            🔔<span class="bell-dot"></span>
+          </button>
+        </div>
+      </div>
+
+      <span id="statusPengingatTitle" class="sr-only">🔔 Aktifkan Notifikasi</span>
+      <span id="statusPengingatText" class="sr-only">Aktifkan notifikasi untuk menerima pengingat harian.</span>
+
+      <h1 class="home-greeting">Halo, Sahabat!</h1>
+      <p id="home-mood-text" class="home-subtitle">Apa yang ingin kamu pelajari hari ini?</p>
+
+      <div class="literacy-cards-3">
+        <button type="button" class="lit-card lit-cyber" onclick="bukaMateri('cyberbullying')">
+          <span class="lit-emoji" aria-hidden="true">🛡️</span>
+          <b>Cyberbullying</b>
+        </button>
+        <button type="button" class="lit-card lit-fomo" onclick="bukaMateri('fomo')">
+          <span class="lit-emoji" aria-hidden="true">🌀</span>
+          <b>FOMO</b>
+        </button>
+        <button type="button" class="lit-card lit-data" onclick="bukaMateri('keamanan-data')">
+          <span class="lit-emoji" aria-hidden="true">🔐</span>
+          <b>Keamanan Data<br>Digital</b>
+        </button>
+      </div>
+
+      <p class="section-sublabel">💬 &nbsp; Atau, Kamu bisa:</p>
+
+      <button type="button" class="menu-row-card" onclick="gantiTips()">
+        <span class="row-icon" aria-hidden="true">💡</span>
+        <span class="row-text">
+          <b>Tips Hari Ini...</b>
+          <small>Dapatkan motivasi singkat</small>
+        </span>
+        <span class="row-arrow" aria-hidden="true">❯</span>
       </button>
-    </div>
+
+      <button type="button" class="menu-row-card" onclick="bukaKuis()">
+        <span class="row-icon" aria-hidden="true">⭐</span>
+        <span class="row-text">
+          <b>Kuis Seru</b>
+          <small>Uji pengetahuan!</small>
+        </span>
+        <span class="row-arrow" aria-hidden="true">❯</span>
+      </button>
+
+      <button type="button" id="tips-box" class="listen-banner" onclick="showPage('chat')">
+        Aku siap mendengarkanmu!
+      </button>
+
+      <div class="home-chat-bar">
+        <span class="bar-icon" aria-hidden="true">💬</span>
+        <input
+          type="text"
+          id="home-input"
+          placeholder="Ketik pesanmu..."
+          onkeypress="if(event.key==='Enter') dariHome()"
+          autocomplete="off"
+          aria-label="Ketik pesanmu"
+        >
+        <button type="button" class="send-circle-btn" onclick="dariHome()" aria-label="Buka Chat">➤</button>
+      </div>
+
+      <div class="home-bar" aria-hidden="true"></div>
+    </section>
+
+    <!-- HALAMAN 4: CHAT BOT AI -->
+    <section id="page-chat" class="page chat-page" aria-label="Chat AI Buddy">
+      <div class="chat-topbar">
+        <button type="button" class="circle-btn sm-btn" onclick="showPage('home')" aria-label="Kembali ke Menu">❮</button>
+        <div class="bot-avatar" aria-hidden="true">🤖</div>
+        <div class="bot-meta">
+          <b>AI Buddy</b>
+          <small>Online</small>
+        </div>
+        <select id="pilihPeran" class="peran-compact" aria-label="Pilih Peran">
+          <option value="">Peran...</option>
+          <option value="siswa">Siswa SMA</option>
+          <option value="mahasiswa">Mahasiswa</option>
+        </select>
+        <button type="button" class="circle-btn sm-btn" onclick="resetObrolan()" title="Reset Obrolan" aria-label="Reset Obrolan">🔄</button>
+      </div>
+
+      <main id="chatBox" class="chat-stream" aria-live="polite" aria-label="Area percakapan"></main>
+
+      <div id="mood-akhir" class="mood-akhir-box" style="display:none">
+        <span>Setelah curhat, perasaan kamu gimana sekarang?</span>
+        <div class="mood-akhir-btns">
+          <button type="button" onclick="simpanSesi('😊 Lebih lega')">😊 Lebih lega</button>
+          <button type="button" onclick="simpanSesi('😐 Sama aja')">😐 Sama aja</button>
+          <button type="button" onclick="simpanSesi('😔 Masih sedih')">😔 Masih sedih</button>
+        </div>
+      </div>
+
+      <div class="quick-chips">
+        <button type="button" class="q-chip" onclick="kirimCepat('Aku merasa cemas untuk ujian nanti...')">Cemas ujian 😟</button>
+        <button type="button" class="q-chip" onclick="kirimCepat('Boleh, dong! Kasih tipsnya ya')">Boleh, dong! 💡</button>
+        <button type="button" class="q-chip" onclick="kirimCepat('Aku mengalami cyberbullying 📱')">Cyberbullying 📱</button>
+        <button type="button" class="q-chip" onclick="kirimCepat('Aku sering FOMO lihat sosmed 🌀')">FOMO 🌀</button>
+      </div>
+
+      <div class="chat-input-bar">
+        <input
+          type="text"
+          id="inputChat"
+          placeholder="Ketik pesanmu..."
+          onkeypress="if(event.key==='Enter') kirimChat()"
+          autocomplete="off"
+          aria-label="Tulis pesan untuk AI Buddy"
+        >
+        <button type="button" id="btnKirim" class="send-circle-btn" onclick="kirimChat()" aria-label="Kirim pesan">➤</button>
+      </div>
+
+      <div class="home-bar" aria-hidden="true"></div>
+    </section>
   </div>
 
-  <!-- ── Materi Edukasi ── -->
-  <section>
-    <h2>📚 Materi Hari Ini</h2>
-    <div class="materi-grid">
-      <button type="button" class="card" onclick="bukaMateri('cyberbullying')">📱 Cyberbullying</button>
-      <button type="button" class="card" onclick="bukaMateri('fomo')">🌀 FOMO</button>
-      <button type="button" class="card" onclick="bukaMateri('keamanan-data')">🔐 Keamanan Data Digital</button>
-    </div>
-  </section>
-
-  <!-- ── Chat Box ── -->
-  <main id="chatBox" aria-live="polite" aria-label="Area percakapan"></main>
-
-  <!-- ── Input Area ── -->
-  <div class="input-area">
-    <button type="button" class="btn-reset-chat" onclick="resetObrolan()" title="Reset Obrolan" aria-label="Reset Obrolan">
-      🔄
-    </button>
-    <input
-      type="text"
-      id="inputChat"
-      placeholder="Tulis curhatan kamu untuk Sahabat Digital..."
-      onkeypress="if(event.key==='Enter') kirimChat()"
-      autocomplete="off"
-      aria-label="Tulis pesan"
-    >
-    <button type="button" id="btnKirim" onclick="kirimChat()" aria-label="Kirim pesan">Kirim</button>
-  </div>
-
-  <!-- ── Modal Materi ── -->
+  <!-- ── Modal Materi & Kuis ── -->
   <div id="modalMateri" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="judulMateri">
     <div class="modal-content">
       <button type="button" onclick="tutupMateri()" class="close-btn" aria-label="Tutup modal">✕ TUTUP</button>
       <h2 id="judulMateri"></h2>
       <p id="isiMateri"></p>
+      <div id="kuisArea" class="kuis-options hidden">
+        <button type="button" class="kuis-btn" onclick="jawabKuis(false)">A. Membalas komentar dengan emosi</button>
+        <button type="button" class="kuis-btn" onclick="jawabKuis(true)">B. Simpan bukti, blokir pelaku, dan cerita ke guru BK/konselor</button>
+        <button type="button" class="kuis-btn" onclick="jawabKuis(false)">C. Memendam sendirian</button>
+        <p id="kuis-result" class="kuis-feedback"></p>
+      </div>
     </div>
   </div>
 
