@@ -1,7 +1,7 @@
 /**
  * ============================================================
  *  SAHABAT DIGITAL — Server Backend (Node.js + Express)
- *  AI Engine: Google Gemini AI (gemini-2.5-flash)
+ *  AI Engine: Google Gemini AI (Multi-Key Pool)
  *  Jalankan: npm install  lalu  npm start
  *  Buka di browser: http://localhost:3000
  * ============================================================
@@ -10,25 +10,25 @@
 require("dotenv").config();
 
 const express = require("express");
-const cors    = require("cors");
-const path    = require("path");
-const fs      = require("fs");
+const cors = require("cors");
+const path = require("path");
+const fs = require("fs");
 const webPush = require("web-push");
-const cron    = require("node-cron");
+const cron = require("node-cron");
 const { buatBalasanKonselingLokal } = require("./konseling_fallback");
 
-const app  = express();
+const app = express();
 const PORT = process.env.PORT || 3000;
 
 // ============================================================
 //  KONFIGURASI KONTAK — GANTI SESUAI KEBUTUHAN CLIENT
 // ============================================================
 const KONTAK = {
-  HOTLINE_DARURAT:       "119 ext 8",          // ← ganti nomor hotline
-  NAMA_GURU_BK:          "Bu Sari Rahayu",      // ← ganti nama guru BK
-  WA_GURU_BK:            "6281234567890",        // ← ganti nomor WA guru BK (format: 62xxx)
-  NAMA_KONSELOR_KAMPUS:  "Pak Budi Santoso",     // ← ganti nama konselor kampus
-  WA_KONSELOR_KAMPUS:    "6289876543210",        // ← ganti nomor WA konselor kampus (format: 62xxx)
+  HOTLINE_DARURAT: "119 ext 8",          // ← ganti nomor hotline
+  NAMA_GURU_BK: "Bu Sari Rahayu",      // ← ganti nama guru BK
+  WA_GURU_BK: "6281234567890",        // ← ganti nomor WA guru BK (format: 62xxx)
+  NAMA_KONSELOR_KAMPUS: "Pak Budi Santoso",     // ← ganti nama konselor kampus
+  WA_KONSELOR_KAMPUS: "6289876543210",        // ← ganti nomor WA konselor kampus (format: 62xxx)
 };
 // ============================================================
 
@@ -76,20 +76,20 @@ function simpanSubscriptions(list) {
 // ── Setup VAPID keys ───────────────────────────────────────
 let vapidReady = false;
 (function setupVapid() {
-  let pub  = process.env.VAPID_PUBLIC_KEY  || "";
+  let pub = process.env.VAPID_PUBLIC_KEY || "";
   let priv = process.env.VAPID_PRIVATE_KEY || "";
 
   if (!pub || !priv) {
     console.log("⚙️  VAPID keys kosong → generate otomatis...");
     const keys = webPush.generateVAPIDKeys();
-    pub  = keys.publicKey;
+    pub = keys.publicKey;
     priv = keys.privateKey;
 
     const envPath = path.join(__dirname, ".env");
     if (fs.existsSync(envPath)) {
       let envContent = fs.readFileSync(envPath, "utf8");
       envContent = envContent
-        .replace(/^VAPID_PUBLIC_KEY=.*/m,  `VAPID_PUBLIC_KEY=${pub}`)
+        .replace(/^VAPID_PUBLIC_KEY=.*/m, `VAPID_PUBLIC_KEY=${pub}`)
         .replace(/^VAPID_PRIVATE_KEY=.*/m, `VAPID_PRIVATE_KEY=${priv}`);
       fs.writeFileSync(envPath, envContent, "utf8");
       console.log("✅ VAPID keys tersimpan ke .env");
@@ -170,8 +170,9 @@ function cekKataBahaya(teks) {
 //  FUNGSI PANGGIL GOOGLE GEMINI REST API (MULTI-KEY SUPPORT)
 // ============================================================
 async function panggilGeminiSingleKey(message, history, apiKey, model = "gemini-3.5-flash-lite") {
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
-  
+  // Mendukung format key lama (AIzaSy) maupun format baru (AQ.)
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+
   const contents = [];
   for (const h of history.slice(-8)) {
     if (h.role && h.text) {
@@ -188,7 +189,10 @@ async function panggilGeminiSingleKey(message, history, apiKey, model = "gemini-
 
   const response = await fetch(url, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: {
+      "Content-Type": "application/json",
+      "x-goog-api-key": apiKey // Header resmi Google untuk auth key baru (AQ.) & AIzaSy
+    },
     body: JSON.stringify({
       system_instruction: {
         parts: [{ text: SYSTEM_PROMPT }]
@@ -255,16 +259,17 @@ app.post("/api/chat", async (req, res) => {
   const adaKataBahaya = cekKataBahaya(message);
   let rawText = null;
 
-  // 1. Panggil Gemini AI dengan multi-key pool
+  // ── PRIORITAS 1: Google Gemini (Multi-Key Pool) ──
   if (geminiKeysPool.length > 0) {
     try {
       rawText = await panggilGemini(message, history);
+      if (rawText) console.log("🤖 Dijawab oleh: Google Gemini AI");
     } catch (err) {
       console.warn("⚠️ Seluruh key Gemini di pool gagal:", err.message);
     }
   }
 
-  // 2. Jika offline / seluruh key limit, gunakan Modul Konseling Cerdas Internal
+  // ── PRIORITAS 2: Konseling Cerdas Lokal (Offline Fallback) ──
   if (!rawText) {
     const dataLokal = buatBalasanKonselingLokal(message, peran);
     if (adaKataBahaya) {
@@ -364,15 +369,15 @@ app.post("/api/send-test-notification", async (req, res) => {
 const DATA_NOTIF = {
   cyberbullying: {
     judul: "💬 Sahabat Digital • Anti Cyberbullying",
-    isi:   "Ingat: jangan balas emosi & simpan bukti perundungan. Sahabat Digital selalu ada buatmu 💚",
+    isi: "Ingat: jangan balas emosi & simpan bukti perundungan. Sahabat Digital selalu ada buatmu 💚",
   },
   fomo: {
     judul: "🌀 Sahabat Digital • Jangan Terjebak FOMO",
-    isi:   "Tiap orang punya prosesnya sendiri. Yuk rehat sejenak dari scrolling berlebihan 🌿",
+    isi: "Tiap orang punya prosesnya sendiri. Yuk rehat sejenak dari scrolling berlebihan 🌿",
   },
   "keamanan-data": {
     judul: "🔐 Sahabat Digital • Jaga Keamanan Data",
-    isi:   "Pakai password kuat & aktifkan 2FA. Privasi digitalmu adalah hakmu 🔒",
+    isi: "Pakai password kuat & aktifkan 2FA. Privasi digitalmu adalah hakmu 🔒",
   },
 };
 
@@ -425,6 +430,6 @@ app.listen(PORT, () => {
   console.log("====================================================");
   console.log(`🚀 Sahabat Digital → http://localhost:${PORT}`);
   console.log(`📊 Admin panel   → http://localhost:${PORT}/admin.html`);
-  console.log(`🤖 AI Engine     → Google Gemini Multi-Key Pool (${geminiKeysPool.length} Keys: ${geminiKeysPool.length * 1500} chat/hari)`);
+  console.log(`🤖 AI Engine     → Google Gemini Multi-Key Pool (${geminiKeysPool.length} Keys: ${geminiKeysPool.length * 1500} chat/hari) + Offline Fallback`);
   console.log("====================================================");
 });
